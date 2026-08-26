@@ -48,6 +48,16 @@ New-Item -ItemType Directory -Force -Path $modsDir | Out-Null
 Copy-Item -LiteralPath $jar.FullName -Destination (Join-Path $modsDir $jar.Name) -Force
 Write-Host "模组已安装：$modsDir\$($jar.Name)"
 
+# 3.5) 安装 fabric-api（kaldea 依赖）
+$apiName = "fabric-api-0.141.6+1.21.11.jar"
+$apiDest = Join-Path $modsDir $apiName
+if (-not (Test-Path $apiDest)) {
+	Write-Host "[3.5/4] 下载 fabric-api ..."
+	Invoke-WebRequest -Uri "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.6+1.21.11/fabric-api-0.141.6+1.21.11.jar" -OutFile $apiDest
+} else {
+	Write-Host "[3.5/4] fabric-api 已安装"
+}
+
 # 4) 启动（可选）
 if ($Launch) {
 	Write-Host "[4/4] 启动 Minecraft Launcher..."

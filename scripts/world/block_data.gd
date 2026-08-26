@@ -21,29 +21,39 @@ const TILE_MYTHRIL := Vector2i(7, 1)
 const TILE_ADAMANT := Vector2i(0, 2)
 const TILE_DRAGON_CRYSTAL := Vector2i(1, 2)
 const TILE_SHADOW_CRYSTAL := Vector2i(2, 2)
+const TILE_IRON_ORE := Vector2i(3, 2)
+const TILE_CRAFTING_TABLE_SIDE := Vector2i(4, 2)
+const TILE_CRAFTING_TABLE_TOP := Vector2i(5, 2)
 
-## 方块数据表。字段：名称、顶/侧/底贴图、是否可放置（快捷栏）。
+## 方块数据表。字段：名称、顶/侧/底贴图、是否可放置、
+## 硬度、所需工具（""=空手即可）、掉落物（物品 ID；-1 表示不掉落）。
 const DATA := {
-	BlockIds.AIR: { "name": "空气", "top": Vector2i.ZERO, "side": Vector2i.ZERO, "bottom": Vector2i.ZERO, "placeable": false },
-	BlockIds.GRASS: { "name": "草方块", "top": TILE_GRASS_TOP, "side": TILE_GRASS_SIDE, "bottom": TILE_DIRT, "placeable": false },
-	BlockIds.DIRT: { "name": "泥土", "top": TILE_DIRT, "side": TILE_DIRT, "bottom": TILE_DIRT, "placeable": true },
-	BlockIds.STONE: { "name": "石头", "top": TILE_STONE, "side": TILE_STONE, "bottom": TILE_STONE, "placeable": true },
-	BlockIds.SNOW: { "name": "雪", "top": TILE_SNOW, "side": TILE_SNOW, "bottom": TILE_SNOW, "placeable": true },
-	BlockIds.SAND: { "name": "沙子", "top": TILE_SAND, "side": TILE_SAND, "bottom": TILE_SAND, "placeable": true },
-	BlockIds.SANDSTONE: { "name": "砂岩", "top": TILE_SANDSTONE, "side": TILE_SANDSTONE, "bottom": TILE_SANDSTONE, "placeable": true },
-	BlockIds.DARKSTONE: { "name": "暗石", "top": TILE_DARKSTONE, "side": TILE_DARKSTONE, "bottom": TILE_DARKSTONE, "placeable": true },
-	BlockIds.WOOD: { "name": "原木", "top": TILE_WOOD_TOP, "side": TILE_WOOD_SIDE, "bottom": TILE_WOOD_TOP, "placeable": true },
-	BlockIds.LEAVES: { "name": "树叶", "top": TILE_LEAVES, "side": TILE_LEAVES, "bottom": TILE_LEAVES, "placeable": true },
-	BlockIds.MUSHROOM: { "name": "发光蘑菇", "top": TILE_MUSHROOM, "side": TILE_MUSHROOM, "bottom": TILE_MUSHROOM, "placeable": false },
-	BlockIds.COBBLE: { "name": "圆石", "top": TILE_COBBLE, "side": TILE_COBBLE, "bottom": TILE_COBBLE, "placeable": true },
-	BlockIds.PLANKS: { "name": "木板", "top": TILE_PLANKS, "side": TILE_PLANKS, "bottom": TILE_PLANKS, "placeable": true },
-	BlockIds.RUNESTONE: { "name": "符文石", "top": TILE_RUNESTONE, "side": TILE_RUNESTONE, "bottom": TILE_RUNESTONE, "placeable": true },
-	BlockIds.ORE_MYTHRIL: { "name": "秘银矿石", "top": TILE_MYTHRIL, "side": TILE_MYTHRIL, "bottom": TILE_MYTHRIL, "placeable": false },
-	BlockIds.ORE_ADAMANT: { "name": "精金矿石", "top": TILE_ADAMANT, "side": TILE_ADAMANT, "bottom": TILE_ADAMANT, "placeable": false },
-	BlockIds.ORE_DRAGON_CRYSTAL: { "name": "龙晶矿石", "top": TILE_DRAGON_CRYSTAL, "side": TILE_DRAGON_CRYSTAL, "bottom": TILE_DRAGON_CRYSTAL, "placeable": false },
-	BlockIds.ORE_SHADOW_CRYSTAL: { "name": "暗影水晶", "top": TILE_SHADOW_CRYSTAL, "side": TILE_SHADOW_CRYSTAL, "bottom": TILE_SHADOW_CRYSTAL, "placeable": false },
+	BlockIds.AIR: { "name": "空气", "top": Vector2i.ZERO, "side": Vector2i.ZERO, "bottom": Vector2i.ZERO, "placeable": false, "hardness": 0.0, "tool": "", "drop": -1 },
+	BlockIds.GRASS: { "name": "草方块", "top": TILE_GRASS_TOP, "side": TILE_GRASS_SIDE, "bottom": TILE_DIRT, "placeable": false, "hardness": 0.6, "tool": "", "require_tool": false, "drop": BlockIds.DIRT },
+	BlockIds.DIRT: { "name": "泥土", "top": TILE_DIRT, "side": TILE_DIRT, "bottom": TILE_DIRT, "placeable": true, "hardness": 0.6, "tool": "", "require_tool": false, "drop": BlockIds.DIRT },
+	BlockIds.STONE: { "name": "石头", "top": TILE_STONE, "side": TILE_STONE, "bottom": TILE_STONE, "placeable": true, "hardness": 3.0, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.COBBLE },
+	BlockIds.SNOW: { "name": "雪", "top": TILE_SNOW, "side": TILE_SNOW, "bottom": TILE_SNOW, "placeable": true, "hardness": 0.4, "tool": "", "require_tool": false, "drop": BlockIds.SNOW },
+	BlockIds.SAND: { "name": "沙子", "top": TILE_SAND, "side": TILE_SAND, "bottom": TILE_SAND, "placeable": true, "hardness": 0.5, "tool": "", "require_tool": false, "drop": BlockIds.SAND },
+	BlockIds.SANDSTONE: { "name": "砂岩", "top": TILE_SANDSTONE, "side": TILE_SANDSTONE, "bottom": TILE_SANDSTONE, "placeable": true, "hardness": 2.5, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.SANDSTONE },
+	BlockIds.DARKSTONE: { "name": "暗石", "top": TILE_DARKSTONE, "side": TILE_DARKSTONE, "bottom": TILE_DARKSTONE, "placeable": true, "hardness": 3.0, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.DARKSTONE },
+	BlockIds.WOOD: { "name": "原木", "top": TILE_WOOD_TOP, "side": TILE_WOOD_SIDE, "bottom": TILE_WOOD_TOP, "placeable": true, "hardness": 1.8, "tool": "axe", "require_tool": false, "drop": BlockIds.WOOD },
+	BlockIds.LEAVES: { "name": "树叶", "top": TILE_LEAVES, "side": TILE_LEAVES, "bottom": TILE_LEAVES, "placeable": true, "hardness": 0.2, "tool": "", "require_tool": false, "drop": -1 },
+	BlockIds.MUSHROOM: { "name": "发光蘑菇", "top": TILE_MUSHROOM, "side": TILE_MUSHROOM, "bottom": TILE_MUSHROOM, "placeable": false, "hardness": 0.3, "tool": "", "require_tool": false, "drop": BlockIds.MUSHROOM },
+	BlockIds.COBBLE: { "name": "圆石", "top": TILE_COBBLE, "side": TILE_COBBLE, "bottom": TILE_COBBLE, "placeable": true, "hardness": 3.0, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.COBBLE },
+	BlockIds.PLANKS: { "name": "木板", "top": TILE_PLANKS, "side": TILE_PLANKS, "bottom": TILE_PLANKS, "placeable": true, "hardness": 1.2, "tool": "axe", "require_tool": false, "drop": BlockIds.PLANKS },
+	BlockIds.RUNESTONE: { "name": "符文石", "top": TILE_RUNESTONE, "side": TILE_RUNESTONE, "bottom": TILE_RUNESTONE, "placeable": true, "hardness": 3.0, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.RUNESTONE },
+	BlockIds.ORE_MYTHRIL: { "name": "秘银矿石", "top": TILE_MYTHRIL, "side": TILE_MYTHRIL, "bottom": TILE_MYTHRIL, "placeable": false, "hardness": 4.0, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.MYTHRIL_INGOT },
+	BlockIds.ORE_ADAMANT: { "name": "精金矿石", "top": TILE_ADAMANT, "side": TILE_ADAMANT, "bottom": TILE_ADAMANT, "placeable": false, "hardness": 5.0, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.ADAMANT_INGOT },
+	BlockIds.ORE_DRAGON_CRYSTAL: { "name": "龙晶矿石", "top": TILE_DRAGON_CRYSTAL, "side": TILE_DRAGON_CRYSTAL, "bottom": TILE_DRAGON_CRYSTAL, "placeable": false, "hardness": 6.0, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.DRAGON_CRYSTAL },
+	BlockIds.ORE_SHADOW_CRYSTAL: { "name": "暗影水晶", "top": TILE_SHADOW_CRYSTAL, "side": TILE_SHADOW_CRYSTAL, "bottom": TILE_SHADOW_CRYSTAL, "placeable": false, "hardness": 4.0, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.SHADOW_CRYSTAL },
+	BlockIds.IRON_ORE: { "name": "铁矿石", "top": TILE_IRON_ORE, "side": TILE_IRON_ORE, "bottom": TILE_IRON_ORE, "placeable": false, "hardness": 4.5, "tool": "pickaxe", "require_tool": true, "drop": BlockIds.IRON_INGOT },
+	BlockIds.CRAFTING_TABLE: { "name": "工作台", "top": TILE_CRAFTING_TABLE_TOP, "side": TILE_CRAFTING_TABLE_SIDE, "bottom": TILE_PLANKS, "placeable": true, "hardness": 1.5, "tool": "axe", "require_tool": false, "drop": BlockIds.CRAFTING_TABLE },
 }
 
 
 static func is_placeable(id: int) -> bool:
 	return DATA.has(id) and DATA[id]["placeable"]
+
+
+static func get_block(id: int) -> Dictionary:
+	return DATA.get(id, {})

@@ -208,6 +208,9 @@ func _get_ore_at(wx: int, wy: int, wz: int, biome: int) -> int:
 	if biome == BiomeMap.Biome.DARK_CAVERNS:
 		if wy >= 2 and wy <= 22 and n > 0.62:
 			return BlockIds.ORE_SHADOW_CRYSTAL
+	# 铁矿石：任何群系常见矿脉（最后兜底）
+	if wy >= 4 and wy <= 36 and n > 0.52:
+		return BlockIds.IRON_ORE
 	return BlockIds.AIR
 
 

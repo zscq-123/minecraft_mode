@@ -1,0 +1,88 @@
+{
+	"recipes": [
+		{
+			"id": "planks",
+			"pattern": ["X"],
+			"key": { "X": "8:1" },
+			"result": "12:4"
+		},
+		{
+			"id": "sticks",
+			"pattern": ["X", "X"],
+			"key": { "X": "12:1" },
+			"result": "100:4"
+		},
+		{
+			"id": "crafting_table",
+			"pattern": ["XX", "XX"],
+			"key": { "X": "12:1" },
+			"result": "19:1"
+		},
+		{
+			"id": "wood_pickaxe",
+			"pattern": ["XXX", " S ", " S "],
+			"key": { "X": "12:1", "S": "100:1" },
+			"result": "110:1"
+		},
+		{
+			"id": "stone_pickaxe",
+			"pattern": ["XXX", " S ", " S "],
+			"key": { "X": "11:1", "S": "100:1" },
+			"result": "111:1"
+		},
+		{
+			"id": "iron_pickaxe",
+			"pattern": ["XXX", " S ", " S "],
+			"key": { "X": "101:1", "S": "100:1" },
+			"result": "112:1"
+		},
+		{
+			"id": "mythril_pickaxe",
+			"pattern": ["XXX", " S ", " S "],
+			"key": { "X": "102:1", "S": "100:1" },
+			"result": "113:1"
+		},
+		{
+			"id": "adamant_pickaxe",
+			"pattern": ["XXX", " S ", " S "],
+			"key": { "X": "103:1", "S": "100:1" },
+			"result": "114:1"
+		},
+		{
+			"id": "wood_axe",
+			"pattern": ["XX", "XS", " S"],
+			"key": { "X": "12:1", "S": "100:1" },
+			"result": "120:1"
+		},
+		{
+			"id": "stone_axe",
+			"pattern": ["XX", "XS", " S"],
+			"key": { "X": "11:1", "S": "100:1" },
+			"result": "121:1"
+		},
+		{
+			"id": "iron_axe",
+			"pattern": ["XX", "XS", " S"],
+			"key": { "X": "101:1", "S": "100:1" },
+			"result": "122:1"
+		},
+		{
+			"id": "wood_sword",
+			"pattern": ["X", "X", "S"],
+			"key": { "X": "12:1", "S": "100:1" },
+			"result": "130:1"
+		},
+		{
+			"id": "stone_sword",
+			"pattern": ["X", "X", "S"],
+			"key": { "X": "11:1", "S": "100:1" },
+			"result": "131:1"
+		},
+		{
+			"id": "iron_sword",
+			"pattern": ["X", "X", "S"],
+			"key": { "X": "101:1", "S": "100:1" },
+			"result": "132:1"
+		}
+	]
+}

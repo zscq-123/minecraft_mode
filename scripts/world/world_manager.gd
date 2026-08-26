@@ -3,6 +3,7 @@ extends Node3D
 ## 自动/手动存档、昼夜天气接线，以及 M0/M1 自动化验收与截图辅助。
 
 const SAVE_DIR := "user://world"
+const PLAYER_SAVE := "user://player.json"
 const SAVE_INTERVAL := 30.0
 const WORLD_SEED := 20260826
 const ATLAS_TILE_SIZE := 16
@@ -22,6 +23,7 @@ var _auto_save_timer := 0.0
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	_setup_terrain()
+	_load_player()
 	_spawn_player()
 
 	var args := OS.get_cmdline_user_args()
@@ -31,10 +33,14 @@ func _ready() -> void:
 		_run_m0_verify_restart()
 	elif args.has("--verify-m1"):
 		_run_m1_verify()
+	elif args.has("--verify-m2"):
+		_run_m2_verify()
 	elif args.has("--autoshot"):
 		_run_autoshot()
 	elif args.has("--autoshot-tour"):
 		_run_autoshot_tour()
+	elif args.has("--autoshot-ui"):
+		_run_autoshot_ui()
 
 
 func _process(delta: float) -> void:
@@ -87,7 +93,7 @@ func _make_blocky_library() -> VoxelBlockyLibrary:
 	library.add_model(VoxelBlockyModelEmpty.new())  # 0 空气
 
 	for block_id in BlockIds.BLOCK_NAMES:
-		if block_id == BlockIds.AIR:
+		if block_id == BlockIds.AIR or not BlockData.DATA.has(block_id):
 			continue
 		var d: Dictionary = BlockData.DATA[block_id]
 		var cube := VoxelBlockyModelCube.new()
@@ -132,6 +138,9 @@ func _make_texture_atlas() -> ImageTexture:
 		[0, 2, Color8(138, 138, 140), 0.10, Color8(108, 108, 112), "ore", Color8(230, 110, 90)],
 		[1, 2, Color8(138, 138, 140), 0.10, Color8(108, 108, 112), "ore", Color8(90, 220, 230)],
 		[2, 2, Color8(84, 76, 96), 0.10, Color8(64, 58, 76), "ore", Color8(150, 80, 220)],
+		[3, 2, Color8(138, 138, 140), 0.10, Color8(108, 108, 112), "ore", Color8(225, 190, 160)],
+		[4, 2, Color8(184, 148, 96), 0.10, Color8(150, 118, 72), "lines_h", Color.BLACK],
+		[5, 2, Color8(160, 130, 85), 0.10, Color8(130, 104, 66), "checker", Color.BLACK],
 	]
 	for t in tiles:
 		_paint_tile(img, t)
@@ -206,13 +215,8 @@ func _hash01(px: int, py: int, salt: int) -> float:
 	return float(v & 255) / 255.0
 
 
-func _spawn_player() -> void:
-	var h: float = _generator.get_height_at(0, 0)
-	player.global_position = Vector3(0.5, h + 3.0, 0.5)
-	player.get_node("Camera3D").global_rotation = Vector3.ZERO
-
-
 func save_world(reason: String) -> void:
+	_save_player()
 	var tracker := terrain.save_modified_blocks()
 	if tracker != null:
 		var deadline := Time.get_ticks_msec() + 5000
@@ -221,6 +225,63 @@ func save_world(reason: String) -> void:
 			if Time.get_ticks_msec() > deadline:
 				break
 	hud.show_message("已保存：" + reason)
+
+
+func _load_player() -> void:
+	if not FileAccess.file_exists(PLAYER_SAVE):
+		return
+	var f := FileAccess.open(PLAYER_SAVE, FileAccess.READ)
+	if f == null:
+		return
+	var data = JSON.parse_string(f.get_as_text())
+	f.close()
+	if data is Dictionary:
+		player.apply_save(data)
+
+
+func _save_player() -> void:
+	var f := FileAccess.open(PLAYER_SAVE, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(player.get_save_data()))
+	f.close()
+
+
+# ---------------------------------------------------------------------------
+# M2 世界交互
+# ---------------------------------------------------------------------------
+
+func spawn_item_entity(pos: Vector3, item_id: int, count: int) -> void:
+	var scene: PackedScene = load("res://scenes/item_entity.tscn")
+	var entity: ItemEntity = scene.instantiate()
+	entity.global_position = pos
+	entity.setup(item_id, count)
+	get_tree().current_scene.add_child(entity)
+
+
+func spawn_item_entity_at_player(item_id: int, count: int) -> void:
+	spawn_item_entity(player.global_position + Vector3(0, 1.0, 0), item_id, count)
+
+
+func notify_pickup(item_id: int, count: int) -> void:
+	hud.show_message("拾取 %s ×%d" % [ItemData.get_name(item_id), count])
+
+
+func open_crafting() -> void:
+	player.open_inventory(true)
+
+
+func set_mining_progress(progress: float) -> void:
+	hud.set_mining_progress(progress)
+
+
+func _spawn_player() -> void:
+	# 已有存档时不重置位置（load_player 已应用）
+	if FileAccess.file_exists(PLAYER_SAVE):
+		return
+	var h: float = _generator.get_height_at(0, 0)
+	player.global_position = Vector3(0.5, h + 3.0, 0.5)
+	player.get_node("Camera3D").global_rotation = Vector3.ZERO
 
 
 func _quit_after_save() -> void:
@@ -444,6 +505,122 @@ func _run_m1_verify() -> void:
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 
+# ---------------------------------------------------------------------------
+# M2 自动化验收（--verify-m2）：背包 / 合成链 / 工具速度 / 存档往返
+# ---------------------------------------------------------------------------
+
+func _run_m2_verify() -> void:
+	print("[M2验证] ===== 开始 =====")
+	var failures: Array = []
+
+	# 1) 背包：堆叠上限、计数、移除、序列化往返
+	var inv := Inventory.new()
+	var left := inv.add_item(BlockIds.WOOD, 2400)
+	if left != 96:
+		failures.append("堆叠/容量错误（剩余 %d，期望 96）" % left)
+	if inv.count_of(BlockIds.WOOD) != 2304:
+		failures.append("背包计数错误")
+	if not inv.remove_item(BlockIds.WOOD, 10):
+		failures.append("移除失败")
+	var inv2 := Inventory.deserialize(inv.serialize())
+	if inv2.count_of(BlockIds.WOOD) != 2294:
+		failures.append("序列化往返计数错误")
+	print("[M2验证] 背包 堆叠/移除/序列化 → %s" % ("OK" if failures.is_empty() else "FAIL"))
+
+	# 2) 合成链：原木 → 木板 → 木棍 → 木镐
+	var chain_ok := _verify_craft_chain()
+	if not chain_ok:
+		failures.append("合成链失败")
+	print("[M2验证] 合成链 原木→木板→木棍→木镐 → %s" % ("OK" if chain_ok else "FAIL"))
+
+	# 3) 工具：材质决定挖掘速度，矿石要求对应工具
+	var speed_ok := _verify_tool_speeds()
+	if not speed_ok:
+		failures.append("工具速度校验失败")
+	print("[M2验证] 工具 材质速度/硬性要求 → %s" % ("OK" if speed_ok else "FAIL"))
+
+	# 4) 玩家存档往返（含 JSON 序列化）
+	var save_ok := _verify_player_save()
+	if not save_ok:
+		failures.append("玩家存档往返失败")
+	print("[M2验证] 玩家存档 往返 → %s" % ("OK" if save_ok else "FAIL"))
+
+	print("[M2验证] ===== 结果：%s =====" % ("PASS" if failures.is_empty() else "FAIL（%d 项）" % failures.size()))
+	for f in failures:
+		print("  - " + f)
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _verify_craft_chain() -> bool:
+	# 原木 → 木板 ×4
+	var grid := CraftingGrid.new(3)
+	grid.set_slot(4, BlockIds.WOOD, 1)
+	if not grid.can_craft() or grid.result_id != BlockIds.PLANKS or grid.result_count != 4:
+		return false
+	var out := grid.take_result()
+	if out["id"] != BlockIds.PLANKS or out["count"] != 4:
+		return false
+	# 木板 → 木棍 ×4（竖排两格）
+	grid.set_slot(3, BlockIds.PLANKS, 1)
+	grid.set_slot(6, BlockIds.PLANKS, 1)
+	if not grid.can_craft() or grid.result_id != BlockIds.STICK or grid.result_count != 4:
+		return false
+	grid.take_result()
+	# 木板×3 + 木棍×2 → 木镐
+	grid.set_slot(0, BlockIds.PLANKS, 1)
+	grid.set_slot(1, BlockIds.PLANKS, 1)
+	grid.set_slot(2, BlockIds.PLANKS, 1)
+	grid.set_slot(4, BlockIds.STICK, 1)
+	grid.set_slot(7, BlockIds.STICK, 1)
+	if not grid.can_craft() or grid.result_id != BlockIds.WOOD_PICKAXE:
+		return false
+	var tool := grid.take_result()
+	return tool["id"] == BlockIds.WOOD_PICKAXE and tool["count"] == 1
+
+
+func _verify_tool_speeds() -> bool:
+	var stone_info := BlockData.get_block(BlockIds.STONE)
+	var hardness: float = float(stone_info["hardness"])
+	var required: String = stone_info["tool"]
+	if hardness != 3.0 or required != "pickaxe":
+		return false
+	# 铁镐挖石头比木镐快，木镐比空手快
+	var iron := ItemData.get_tool_info(BlockIds.IRON_PICKAXE)
+	var wood := ItemData.get_tool_info(BlockIds.WOOD_PICKAXE)
+	if iron.is_empty() or wood.is_empty():
+		return false
+	var iron_time := hardness / float(iron["mine_speed"])
+	var wood_time := hardness / float(wood["mine_speed"])
+	var hand_time := hardness * 2.0
+	if not (iron_time < wood_time and wood_time < hand_time):
+		return false
+	# 石头/铁矿石必须用镐才会掉落；木头空手可掉
+	var wood_info := BlockData.get_block(BlockIds.WOOD)
+	if bool(wood_info["require_tool"]) or wood_info["tool"] != "axe":
+		return false
+	var ore_info := BlockData.get_block(BlockIds.IRON_ORE)
+	if ore_info["tool"] != "pickaxe" or not bool(ore_info["require_tool"]) \
+			or int(ore_info["drop"]) != BlockIds.IRON_INGOT:
+		return false
+	return true
+
+
+func _verify_player_save() -> bool:
+	player.inventory = Inventory.new()
+	player.inventory.add_item(BlockIds.STICK, 7)
+	player.inventory.add_item(BlockIds.IRON_PICKAXE, 1)
+	player.global_position = Vector3(12.5, 30.0, -8.5)
+	var data: Dictionary = player.get_save_data()
+	var round = JSON.parse_string(JSON.stringify(data))
+	if round == null:
+		return false
+	var inv3 := Inventory.deserialize(round["inventory"])
+	if inv3.count_of(BlockIds.STICK) != 7 or inv3.count_of(BlockIds.IRON_PICKAXE) != 1:
+		return false
+	var p: Array = round["pos"]
+	return float(p[0]) == 12.5 and float(p[2]) == -8.5
+
+
 func _teleport_to(x: int, z: int, height: float) -> void:
 	player.global_position = Vector3(float(x) + 0.5, height + 5.0, float(z) + 0.5)
 	await get_tree().process_frame
@@ -590,6 +767,35 @@ func _run_autoshot_tour() -> void:
 		await _tour_wait_for_view()
 		_save_screenshot("screenshot_m1_struct_%s.png" % str(type))
 
+	get_tree().quit(0)
+
+
+## UI 截图：往背包塞演示物品，打开背包+合成界面截图。
+func _run_autoshot_ui() -> void:
+	player.velocity = Vector3.ZERO
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	print("[AUTOSHOT] 等待世界加载（4 秒）…")
+	await get_tree().create_timer(4.0).timeout
+
+	var inv: Inventory = player.inventory
+	inv.add_item(BlockIds.WOOD, 5)
+	inv.add_item(BlockIds.PLANKS, 16)
+	inv.add_item(BlockIds.STICK, 8)
+	inv.add_item(BlockIds.COBBLE, 16)
+	inv.add_item(BlockIds.IRON_INGOT, 8)
+	inv.add_item(BlockIds.IRON_PICKAXE, 1)
+	inv.add_item(BlockIds.IRON_SWORD, 1)
+	inv.add_item(BlockIds.APPLE, 3)
+	player.set_hotbar(1)
+
+	player.open_inventory(true)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	await get_tree().create_timer(1.0).timeout
+	_save_screenshot("screenshot_m2_inventory.png")
+
+	player.inventory_ui.close()
+	await get_tree().create_timer(0.5).timeout
+	_save_screenshot("screenshot_m2_hotbar.png")
 	get_tree().quit(0)
 
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "kaldea:swords",
+  "pattern": [
+    " C ",
+    " C ",
+    " A "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "kaldea:mithril_sword",
+    "count": 1
+  }
+}

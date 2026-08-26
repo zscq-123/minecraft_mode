@@ -16,5 +16,9 @@
   "spell.kaldea.holy_light": "Holy Light",
   "spell.kaldea.shadow_step": "Shadow Step",
   "key.categories.kaldea": "Kaldea",
-  "key.kaldea.cycle_spell": "Cycle Spell"
+  "key.kaldea.cycle_spell": "Cycle Spell",
+  "item.kaldea.steel_sword": "Steel Sword",
+  "item.kaldea.mithril_sword": "Mithril Sword",
+  "item.kaldea.adamant_sword": "Adamant Sword",
+  "item.kaldea.dragon_crystal_sword": "Dragon Crystal Sword"
 }

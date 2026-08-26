@@ -93,3 +93,8 @@ src/main/resources/data/kaldea/
 
 - 6 种卷轴：`recipe/scroll_*.json`（纸 + 对应材料），右键学习。
 - 灵脉方块标签：`tags/block/ley_line.json`（紫水晶块/簇/晶芽），用于法力加速回复。
+
+### 剑之阶梯（模组物品 + 数据包配方）
+
+- 4 阶自定义剑：精钢剑 / 秘银剑 / 精金剑 / 龙晶剑（`recipe/*_sword.json`），
+  属性注册在 `src/main/java/com/kaldea/mc/weapon/KaldeaWeapons.java`。

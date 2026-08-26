@@ -4,6 +4,7 @@ import com.kaldea.mc.KaldeaMod;
 import com.kaldea.mc.item.KaldeaItems;
 import com.kaldea.mc.magic.KaldeaMagicItems;
 import com.kaldea.mc.reputation.KaldeaReputation;
+import com.kaldea.mc.weapon.KaldeaWeapons;
 
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.minecraft.resources.ResourceKey;
@@ -30,6 +31,10 @@ public final class KaldeaTrades {
 		offer(VillagerProfession.ARMORER, 1, "铁匠", buy(Items.IRON_INGOT, 1, 6));
 		offer(VillagerProfession.WEAPONSMITH, 2, "铁匠", sell(Items.IRON_SWORD, 18));
 		offer(VillagerProfession.TOOLSMITH, 2, "铁匠", sell(Items.IRON_PICKAXE, 20));
+		offer(VillagerProfession.WEAPONSMITH, 2, "铁匠", sell(KaldeaWeapons.STEEL_SWORD, 22));
+		offer(VillagerProfession.WEAPONSMITH, 2, "铁匠", sell(KaldeaWeapons.MITHRIL_SWORD, 30));
+		offer(VillagerProfession.WEAPONSMITH, 3, "铁匠", sell(KaldeaWeapons.ADAMANT_SWORD, 45));
+		offer(VillagerProfession.WEAPONSMITH, 3, "铁匠", sell(KaldeaWeapons.DRAGON_CRYSTAL_SWORD, 60));
 
 		// 药剂师：药水材料
 		offer(VillagerProfession.CLERIC, 1, "药剂师", sell(Items.REDSTONE, 4, 4));

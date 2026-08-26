@@ -16,5 +16,9 @@
   "spell.kaldea.holy_light": "圣光治愈",
   "spell.kaldea.shadow_step": "暗影步",
   "key.categories.kaldea": "凯尔迪亚",
-  "key.kaldea.cycle_spell": "切换法术"
+  "key.kaldea.cycle_spell": "切换法术",
+  "item.kaldea.steel_sword": "精钢剑",
+  "item.kaldea.mithril_sword": "秘银剑",
+  "item.kaldea.adamant_sword": "精金剑",
+  "item.kaldea.dragon_crystal_sword": "龙晶剑"
 }

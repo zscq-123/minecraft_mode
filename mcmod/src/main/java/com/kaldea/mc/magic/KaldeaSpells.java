@@ -3,6 +3,8 @@ package com.kaldea.mc.magic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -66,6 +68,8 @@ public enum KaldeaSpells {
 		SmallFireball fireball = new SmallFireball(level, player, look.scale(1.8));
 		fireball.setPos(player.getEyePosition().add(look.scale(0.5)));
 		level.addFreshEntity(fireball);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
 	private static void castFrostNova(ServerLevel level, ServerPlayer player) {
@@ -75,6 +79,8 @@ public enum KaldeaSpells {
 			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 2));
 			target.hurtServer(level, player.damageSources().magic(), 2.0F);
 		}
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.POWDER_SNOW_BREAK, SoundSource.PLAYERS, 1.0F, 0.9F);
 	}
 
 	private static void castChainLightning(ServerLevel level, ServerPlayer player) {
@@ -101,6 +107,8 @@ public enum KaldeaSpells {
 			level.addFreshEntity(bolt);
 		}
 		target.hurtServer(level, player.damageSources().magic(), 6.0F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.0F, 0.8F);
 		int chained = 0;
 		LivingEntity lightningTarget = target;
 		for (Entity entity : level.getEntities((Entity) null, lightningTarget.getBoundingBox().inflate(6.0),
@@ -115,10 +123,14 @@ public enum KaldeaSpells {
 
 	private static void castStoneSkin(ServerLevel level, ServerPlayer player) {
 		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 2));
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.LODESTONE_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
 	}
 
 	private static void castHolyLight(ServerLevel level, ServerPlayer player) {
 		player.heal(6.0F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
 	private static void castShadowStep(ServerLevel level, ServerPlayer player) {
@@ -133,5 +145,7 @@ public enum KaldeaSpells {
 			lastSafe = blockPos;
 		}
 		player.teleportTo(lastSafe.getX() + 0.5, lastSafe.getY(), lastSafe.getZ() + 0.5);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 0.9F);
 	}
 }

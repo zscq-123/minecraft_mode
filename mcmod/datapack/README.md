@@ -114,3 +114,9 @@ src/main/resources/data/kaldea/
 ### Boss 深渊领主（`function/boss/`）
 
 - `/kaldea boss` 召唤：掠夺者 + 名称/标签 + 高血量（基础 200 + 倍率加成）+ 力量/抗性。
+
+## M5 已实现内容（打磨）
+
+- 音效：施法音效在 `KaldeaSpells.java` 中随法术施放播放；Boss 咆哮在 `function/boss/spawn.mcfunction`。
+- 平衡：袭击间隔 7200 刻（6 分钟）；新增 `recipe/silver_coin_from_smelting_iron.json`、
+  `recipe/gold_coin_from_smelting_gold.json` 矿石铸币。

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "kaldea:coins",
+  "ingredient": "minecraft:gold_ore",
+  "result": {
+    "id": "kaldea:gold_coin",
+    "count": 4
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

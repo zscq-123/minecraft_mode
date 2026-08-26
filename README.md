@@ -14,6 +14,7 @@
 - [x] M2 人类社会 v1（铜/银/金币 + 12 职业交易菜单 + 声望系统，服务器实测 PASS）
 - [x] M3 剑与魔法 v1（法力/法杖/6 大法术/卷轴 + 精钢·秘银·精金·龙晶四阶剑，服务器实测 PASS）
 - [x] M4 任务与事件（任务链 + 村庄袭击 + 深渊领主 Boss，服务器实测 PASS）
+- [x] M5 打磨（法术音效 + 平衡 + 一键启动整合包，已安装到本机启动器）
 - [ ] 后续里程碑见计划书第 5 节
 
 ## 方案变更说明
@@ -38,8 +39,15 @@ cd mcmod
 .\gradlew.bat runClient    # 启动带模组的开发客户端（首次需联网下载依赖）
 ```
 
-或手动游玩：用 Fabric 安装器为 1.21.11 建一个加载器配置档，把
-`mcmod/build/libs/kaldea-*.jar` 放入该配置档的 `mods/` 文件夹。
+或一键启动（构建 + 装 Fabric Loader + 装模组 + 打开启动器）：
+
+```powershell
+.\start_kaldea.bat -Launch
+```
+
+本机已完成安装：Minecraft 启动器里选择 **fabric-loader-1.21.11** 配置档即可直接游玩。
+手动安装同样可行：用 Fabric 安装器为 1.21.11 建加载器配置档，把
+`mcmod/build/libs/kaldea-*.jar` 放入 `%APPDATA%\.minecraft\mods\`。
 
 进入凯尔迪亚大陆（游戏内命令）：
 

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "kaldea:coins",
+  "ingredient": "minecraft:iron_ore",
+  "result": {
+    "id": "kaldea:silver_coin",
+    "count": 4
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

@@ -10,7 +10,7 @@
 
 - [x] 路线确定：方案 A（Minecraft Java 1.21.11 + Fabric）
 - [x] M0 环境搭建（Fabric 工程骨架 + 数据包/资源包占位目录，构建通过）
-- [ ] M1 世界原型（自定义维度 + 5 区域 + 村庄/废墟/祭坛）
+- [x] M1 世界原型（自定义维度 `kaldea:kaldea` + 5 区域 + 村庄/废墟/祭坛，服务器实测 PASS）
 - [ ] 后续里程碑见计划书第 5 节
 
 ## 方案变更说明
@@ -37,6 +37,16 @@ cd mcmod
 
 或手动游玩：用 Fabric 安装器为 1.21.11 建一个加载器配置档，把
 `mcmod/build/libs/kaldea-*.jar` 放入该配置档的 `mods/` 文件夹。
+
+进入凯尔迪亚大陆（游戏内命令）：
+
+```
+/execute in kaldea:kaldea run tp @s 0 100 0
+```
+
+找结构：`/locate structure kaldea:kaldea_village`、
+`/locate structure kaldea:kaldea_ley_line_altar`、
+`/locate structure kaldea:kaldea_desert_ruins`。
 
 ## 目录结构
 

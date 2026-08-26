@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 308901,
+    "separation": 6,
+    "spacing": 18
+  },
+  "structures": [
+    {
+      "structure": "kaldea:kaldea_ley_line_altar",
+      "weight": 1
+    }
+  ]
+}

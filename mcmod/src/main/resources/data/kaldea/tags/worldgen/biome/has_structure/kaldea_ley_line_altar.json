@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "kaldea:dawn_plains",
+    "kaldea:misty_forest",
+    "kaldea:frostridge_mountains",
+    "kaldea:blazing_desert"
+  ]
+}

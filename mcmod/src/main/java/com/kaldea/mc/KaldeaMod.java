@@ -1,5 +1,10 @@
 package com.kaldea.mc;
 
+import com.kaldea.mc.command.KaldeaCommand;
+import com.kaldea.mc.item.KaldeaItems;
+import com.kaldea.mc.reputation.KaldeaReputation;
+import com.kaldea.mc.village.KaldeaTrades;
+
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -14,7 +19,10 @@ public class KaldeaMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		// 模组加载入口：M0 只打印日志，后续里程碑在这里注册方块/物品/事件。
+		KaldeaItems.init();
+		KaldeaTrades.init();
+		KaldeaReputation.init();
+		KaldeaCommand.init();
 		LOGGER.info("[凯尔迪亚] 模组加载完成，世界正在苏醒……");
 	}
 

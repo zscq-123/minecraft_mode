@@ -61,3 +61,21 @@ src/main/resources/data/kaldea/
 
 如需把数据包独立装进某个存档：把 `src/main/resources/data/` 与一个
 `pack.mcmeta`（M1 后可补）一起放入存档的 `datapacks/` 目录即可。
+
+## M2 已实现内容（人类社会 v1）
+
+### 货币（模组物品 + 数据包配方）
+
+- `kaldea:copper_coin` / `kaldea:silver_coin` / `kaldea:gold_coin`，
+  贴图由 `tools/gen_kaldea_assets.py` 生成，模型/语言文件在 `assets/kaldea/`。
+- 配方（`recipe/`）：铜锭→9 铜币、熔炼铜矿→4 铜币、9 铜币↔银币、9 银币↔金币。
+
+### 职业交易（模组 Java）
+
+- 12 个原版职业接入铜币计价菜单（铁匠/药剂师/法师/农民/屠户/猎人/牧民/工匠/皮匠/渔夫/商人），
+  注册逻辑在 `src/main/java/com/kaldea/mc/village/KaldeaTrades.java`。
+
+### 声望（模组 Java）
+
+- 计分板 `kaldea_rep`（-100~100）：交易 +1、攻击村民 -5、击杀 -15。
+- 命令：`/kaldea reputation [玩家]`；价格随声望浮动（声望越高买越便宜、卖越贵）。

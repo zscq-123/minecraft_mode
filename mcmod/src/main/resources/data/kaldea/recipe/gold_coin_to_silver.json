@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "kaldea:coins",
+  "ingredients": [
+    "kaldea:gold_coin"
+  ],
+  "result": {
+    "id": "kaldea:silver_coin",
+    "count": 9
+  }
+}

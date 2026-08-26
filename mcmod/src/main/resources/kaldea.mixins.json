@@ -3,7 +3,8 @@
 	"package": "com.kaldea.mc.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"KaldeaServerMixin"
+		"KaldeaServerMixin",
+		"KaldeaVillagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

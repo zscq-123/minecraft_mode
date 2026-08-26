@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.kaldea.mc.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"KaldeaClientMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

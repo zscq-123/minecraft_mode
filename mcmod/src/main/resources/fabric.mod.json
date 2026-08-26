@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "kaldea",
+	"version": "${version}",
+	"name": "凯尔迪亚：剑与魔法",
+	"description": "会呼吸的体素沙盒世界：人类聚落、贸易与战争，剑与魔法（个人自用模组）",
+	"authors": [
+		"Kaldea"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/kaldea/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.kaldea.mc.KaldeaMod"
+		],
+		"client": [
+			"com.kaldea.mc.client.KaldeaModClient"
+		]
+	},
+	"mixins": [
+		"kaldea.mixins.json",
+		{
+			"config": "kaldea.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

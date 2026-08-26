@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "kaldea:magic",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:blaze_powder"
+  ],
+  "result": {
+    "id": "kaldea:scroll_fireball",
+    "count": 1
+  }
+}

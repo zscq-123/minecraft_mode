@@ -1,5 +1,20 @@
 {
   "item.kaldea.copper_coin": "铜币",
   "item.kaldea.silver_coin": "银币",
-  "item.kaldea.gold_coin": "金币"
+  "item.kaldea.gold_coin": "金币",
+  "item.kaldea.wand": "法杖",
+  "item.kaldea.scroll_fireball": "火球术卷轴",
+  "item.kaldea.scroll_frost_nova": "冰霜新星卷轴",
+  "item.kaldea.scroll_chain_lightning": "闪电链卷轴",
+  "item.kaldea.scroll_stone_skin": "石肤术卷轴",
+  "item.kaldea.scroll_holy_light": "圣光治愈卷轴",
+  "item.kaldea.scroll_shadow_step": "暗影步卷轴",
+  "spell.kaldea.fireball": "火球术",
+  "spell.kaldea.frost_nova": "冰霜新星",
+  "spell.kaldea.chain_lightning": "闪电链",
+  "spell.kaldea.stone_skin": "石肤术",
+  "spell.kaldea.holy_light": "圣光治愈",
+  "spell.kaldea.shadow_step": "暗影步",
+  "key.categories.kaldea": "凯尔迪亚",
+  "key.kaldea.cycle_spell": "切换法术"
 }

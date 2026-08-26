@@ -79,3 +79,17 @@ src/main/resources/data/kaldea/
 
 - 计分板 `kaldea_rep`（-100~100）：交易 +1、攻击村民 -5、击杀 -15。
 - 命令：`/kaldea reputation [玩家]`；价格随声望浮动（声望越高买越便宜、卖越贵）。
+
+## M3 已实现内容（魔法系统 v1）
+
+### 法力与法术（模组 Java）
+
+- 法力计分板 `kaldea_mana`（100 上限，每秒回复 2，灵脉区域 4）。
+- 六大法术定义在 `src/main/java/com/kaldea/mc/magic/KaldeaSpells.java`：
+  火球术 / 冰霜新星 / 闪电链 / 石肤术 / 圣光治愈 / 暗影步。
+- 法杖（`kaldea:wand`）右键施法；R 键切换法术；HUD 显示法力与当前法术。
+
+### 卷轴（模组物品 + 数据包配方）
+
+- 6 种卷轴：`recipe/scroll_*.json`（纸 + 对应材料），右键学习。
+- 灵脉方块标签：`tags/block/ley_line.json`（紫水晶块/簇/晶芽），用于法力加速回复。

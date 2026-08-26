@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "kaldea:magic",
+  "pattern": [
+    " A ",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "kaldea:wand",
+    "count": 1
+  }
+}

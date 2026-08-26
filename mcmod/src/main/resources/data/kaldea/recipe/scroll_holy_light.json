@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "kaldea:magic",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "kaldea:scroll_holy_light",
+    "count": 1
+  }
+}

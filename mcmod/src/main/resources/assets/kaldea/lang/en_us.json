@@ -1,5 +1,20 @@
 {
   "item.kaldea.copper_coin": "Copper Coin",
   "item.kaldea.silver_coin": "Silver Coin",
-  "item.kaldea.gold_coin": "Gold Coin"
+  "item.kaldea.gold_coin": "Gold Coin",
+  "item.kaldea.wand": "Wand",
+  "item.kaldea.scroll_fireball": "Fireball Scroll",
+  "item.kaldea.scroll_frost_nova": "Frost Nova Scroll",
+  "item.kaldea.scroll_chain_lightning": "Chain Lightning Scroll",
+  "item.kaldea.scroll_stone_skin": "Stone Skin Scroll",
+  "item.kaldea.scroll_holy_light": "Holy Light Scroll",
+  "item.kaldea.scroll_shadow_step": "Shadow Step Scroll",
+  "spell.kaldea.fireball": "Fireball",
+  "spell.kaldea.frost_nova": "Frost Nova",
+  "spell.kaldea.chain_lightning": "Chain Lightning",
+  "spell.kaldea.stone_skin": "Stone Skin",
+  "spell.kaldea.holy_light": "Holy Light",
+  "spell.kaldea.shadow_step": "Shadow Step",
+  "key.categories.kaldea": "Kaldea",
+  "key.kaldea.cycle_spell": "Cycle Spell"
 }

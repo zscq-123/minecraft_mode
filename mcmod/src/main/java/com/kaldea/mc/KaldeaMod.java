@@ -2,6 +2,9 @@ package com.kaldea.mc;
 
 import com.kaldea.mc.command.KaldeaCommand;
 import com.kaldea.mc.item.KaldeaItems;
+import com.kaldea.mc.magic.KaldeaMagic;
+import com.kaldea.mc.magic.KaldeaMagicItems;
+import com.kaldea.mc.networking.KaldeaMagicNetworking;
 import com.kaldea.mc.reputation.KaldeaReputation;
 import com.kaldea.mc.village.KaldeaTrades;
 
@@ -23,6 +26,9 @@ public class KaldeaMod implements ModInitializer {
 		KaldeaTrades.init();
 		KaldeaReputation.init();
 		KaldeaCommand.init();
+		KaldeaMagicItems.init();
+		KaldeaMagic.init();
+		KaldeaMagicNetworking.init();
 		LOGGER.info("[凯尔迪亚] 模组加载完成，世界正在苏醒……");
 	}
 

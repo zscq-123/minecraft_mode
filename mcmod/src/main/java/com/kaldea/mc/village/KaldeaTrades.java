@@ -2,6 +2,7 @@ package com.kaldea.mc.village;
 
 import com.kaldea.mc.KaldeaMod;
 import com.kaldea.mc.item.KaldeaItems;
+import com.kaldea.mc.magic.KaldeaMagicItems;
 import com.kaldea.mc.reputation.KaldeaReputation;
 
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
@@ -39,6 +40,10 @@ public final class KaldeaTrades {
 		offer(VillagerProfession.LIBRARIAN, 1, "法师", sell(Items.BOOK, 6));
 		offer(VillagerProfession.LIBRARIAN, 2, "法师", sell(Items.ENCHANTED_BOOK, 10));
 		offer(VillagerProfession.LIBRARIAN, 1, "法师", buy(Items.PAPER, 12, 3));
+		offer(VillagerProfession.LIBRARIAN, 2, "法师", sell(KaldeaMagicItems.SCROLL_FIREBALL, 12));
+		offer(VillagerProfession.LIBRARIAN, 2, "法师", sell(KaldeaMagicItems.SCROLL_HOLY_LIGHT, 14));
+		offer(VillagerProfession.LIBRARIAN, 3, "法师", sell(KaldeaMagicItems.SCROLL_SHADOW_STEP, 16));
+		offer(VillagerProfession.LIBRARIAN, 3, "法师", sell(KaldeaMagicItems.WAND, 40));
 
 		// 农民：粮食
 		offer(VillagerProfession.FARMER, 1, "农民", buy(Items.WHEAT, 8, 2));

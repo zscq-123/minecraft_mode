@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "kaldea:magic",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:cobblestone"
+  ],
+  "result": {
+    "id": "kaldea:scroll_stone_skin",
+    "count": 1
+  }
+}

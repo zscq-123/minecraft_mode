@@ -20,5 +20,15 @@
   "item.kaldea.steel_sword": "Steel Sword",
   "item.kaldea.mithril_sword": "Mithril Sword",
   "item.kaldea.adamant_sword": "Adamant Sword",
-  "item.kaldea.dragon_crystal_sword": "Dragon Crystal Sword"
+  "item.kaldea.dragon_crystal_sword": "Dragon Crystal Sword",
+  "advancement.kaldea.quest.root": "The Adventure of Kaldea",
+  "advancement.kaldea.quest.root.desc": "Help the people of this land",
+  "advancement.kaldea.quest.01": "Help the Village Chief",
+  "advancement.kaldea.quest.01.desc": "Collect 5 logs for the village chief",
+  "advancement.kaldea.quest.02": "Drive Out the Goblins",
+  "advancement.kaldea.quest.02.desc": "Slay 5 goblins attacking the village",
+  "advancement.kaldea.quest.03": "The Abyss Lord",
+  "advancement.kaldea.quest.03.desc": "Defeat the Abyss Lord awakened from the depths",
+  "advancement.kaldea.quest.04": "Hero of Kaldea",
+  "advancement.kaldea.quest.04.desc": "Complete the main quest line"
 }

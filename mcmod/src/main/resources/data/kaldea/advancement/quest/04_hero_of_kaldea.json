@@ -1,0 +1,31 @@
+{
+  "parent": "kaldea:quest/03_slay_abyss_lord",
+  "criteria": {
+    "hero": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.kaldea.quest.04.desc"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kaldea:dragon_crystal_sword",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.kaldea.quest.04"
+    }
+  },
+  "rewards": {
+    "function": "kaldea:quest/reward_04",
+    "experience": 1000
+  },
+  "requirements": [
+    [
+      "hero"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

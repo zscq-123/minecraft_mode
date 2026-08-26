@@ -1,0 +1,40 @@
+{
+  "parent": "kaldea:quest/root",
+  "criteria": {
+    "collect_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:logs",
+            "count": {
+              "min": 5
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.kaldea.quest.01.desc"
+    },
+    "icon": {
+      "id": "minecraft:oak_log",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.kaldea.quest.01"
+    }
+  },
+  "rewards": {
+    "function": "kaldea:quest/reward_01",
+    "experience": 50
+  },
+  "requirements": [
+    [
+      "collect_logs"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

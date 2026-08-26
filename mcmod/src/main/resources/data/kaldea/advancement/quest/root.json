@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:gui/advancements/backgrounds/adventure",
+    "description": {
+      "translate": "advancement.kaldea.quest.root.desc"
+    },
+    "icon": {
+      "id": "kaldea:wand",
+      "count": 1
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.kaldea.quest.root"
+    }
+  },
+  "requirements": [
+    [
+      "start"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

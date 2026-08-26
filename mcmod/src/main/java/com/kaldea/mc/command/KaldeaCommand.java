@@ -38,7 +38,11 @@ public final class KaldeaCommand {
 						.then(Commands.argument("spell", StringArgumentType.word())
 								.executes(context -> learnSpell(
 										context.getSource(),
-										StringArgumentType.getString(context, "spell"))))));
+										StringArgumentType.getString(context, "spell")))))
+				.then(Commands.literal("boss")
+						.executes(context -> summonBoss(context.getSource())))
+				.then(Commands.literal("quest")
+						.executes(context -> showQuestHint(context.getSource()))));
 	}
 
 	private static int showReputation(CommandSourceStack source, ServerPlayer target) {
@@ -84,5 +88,24 @@ public final class KaldeaCommand {
 			source.sendFailure(Component.literal("该命令需要指定一个在线玩家"));
 			return 0;
 		}
+	}
+
+	private static int summonBoss(CommandSourceStack source) {
+		try {
+			source.getPlayerOrException();
+			source.getServer().getCommands().performPrefixedCommand(source, "function kaldea:boss/spawn");
+			return 1;
+		} catch (CommandSyntaxException exception) {
+			source.sendFailure(Component.literal("该命令需要指定一个在线玩家"));
+			return 0;
+		}
+	}
+
+	private static int showQuestHint(CommandSourceStack source) {
+		source.sendSuccess(() -> Component.literal(
+				"【凯尔迪亚】任务链在进度界面查看（Esc → 进度）：帮助村长 → 讨伐哥布林 → 深渊领主 → 英雄。"
+						+ "调试：/kaldea boss 召唤深渊领主"),
+				false);
+		return 1;
 	}
 }

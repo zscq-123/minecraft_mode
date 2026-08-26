@@ -1,0 +1,30 @@
+{
+  "parent": "kaldea:quest/01_collect_logs",
+  "criteria": {
+    "defeat": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.kaldea.quest.02.desc"
+    },
+    "icon": {
+      "id": "minecraft:zombie_head",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.kaldea.quest.02"
+    }
+  },
+  "rewards": {
+    "function": "kaldea:quest/reward_02",
+    "experience": 100
+  },
+  "requirements": [
+    [
+      "defeat"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

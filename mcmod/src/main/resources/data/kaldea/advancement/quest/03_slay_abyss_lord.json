@@ -1,0 +1,42 @@
+{
+  "parent": "kaldea:quest/02_defeat_raiders",
+  "criteria": {
+    "slay": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:ravager"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.kaldea.quest.03.desc"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:ravager_spawn_egg",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.kaldea.quest.03"
+    }
+  },
+  "rewards": {
+    "function": "kaldea:quest/reward_03",
+    "experience": 500
+  },
+  "requirements": [
+    [
+      "slay"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

@@ -98,3 +98,19 @@ src/main/resources/data/kaldea/
 
 - 4 阶自定义剑：精钢剑 / 秘银剑 / 精金剑 / 龙晶剑（`recipe/*_sword.json`），
   属性注册在 `src/main/java/com/kaldea/mc/weapon/KaldeaWeapons.java`。
+
+## M4 已实现内容（任务与事件）
+
+### 任务链（进度驱动，`advancement/quest/`）
+
+- 凯尔迪亚的冒险 → 帮助村长（收集 5 原木）→ 讨伐哥布林（击杀 5 僵尸）→ 深渊领主 → 英雄。
+- 奖励通过 `function/quest/reward_*.mcfunction` 发放（银币/金币/龙晶剑）。
+
+### 村庄袭击（`function/raid/`）
+
+- 每 6000 刻（5 分钟）一波：僵尸（哥布林）+ 骷髅射手在玩家周围生成，全服标题告警。
+- 击杀数由计分板 `kaldea_goblin_kills`（`minecraft.killed:minecraft.zombie`）统计。
+
+### Boss 深渊领主（`function/boss/`）
+
+- `/kaldea boss` 召唤：掠夺者 + 名称/标签 + 高血量（基础 200 + 倍率加成）+ 力量/抗性。

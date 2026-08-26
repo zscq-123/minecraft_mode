@@ -20,5 +20,15 @@
   "item.kaldea.steel_sword": "精钢剑",
   "item.kaldea.mithril_sword": "秘银剑",
   "item.kaldea.adamant_sword": "精金剑",
-  "item.kaldea.dragon_crystal_sword": "龙晶剑"
+  "item.kaldea.dragon_crystal_sword": "龙晶剑",
+  "advancement.kaldea.quest.root": "凯尔迪亚的冒险",
+  "advancement.kaldea.quest.root.desc": "帮助这片大陆上的人们",
+  "advancement.kaldea.quest.01": "帮助村长",
+  "advancement.kaldea.quest.01.desc": "收集 5 个原木交给村长",
+  "advancement.kaldea.quest.02": "讨伐哥布林",
+  "advancement.kaldea.quest.02.desc": "击杀 5 只袭击村庄的哥布林",
+  "advancement.kaldea.quest.03": "深渊领主",
+  "advancement.kaldea.quest.03.desc": "击败从地脉深处苏醒的深渊领主",
+  "advancement.kaldea.quest.04": "凯尔迪亚的英雄",
+  "advancement.kaldea.quest.04.desc": "完成全部主线任务"
 }

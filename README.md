@@ -9,7 +9,7 @@
 
 - [x] 路线确定：方案 B（Godot 4 独立引擎）
 - [x] M0 技术验证（体素地形 + 挖掘/放置 + 基础存档）
-- [ ] M1 世界生成（5 区域 + 结构）
+- [x] M1 世界生成（五大生物群系 + 昼夜天气 + 三类结构 + 四种矿物）
 - 后续里程碑见计划书第 5 节
 
 ## 环境
@@ -38,6 +38,15 @@
 | F5 | 手动存档 |
 | Esc | 释放 / 捕获鼠标 |
 
+### M1 新增内容
+
+- 五大生物群系：晨曦平原、迷雾森林、霜脊山脉、烈日沙漠、幽暗地窟
+  （各自地形起伏、地表方块与洞穴强度不同）
+- 昼夜循环（12 分钟一天）+ 晴/雨天气，HUD 显示时间/天气/所在群系
+- 结构：村庄（广场+井+4 栋小屋）、废墟、灵脉祭坛，确定性生成
+- 矿物：秘银 / 精金 / 龙晶 / 暗影水晶，按深度与群系分布
+- 模板制作说明见 `docs/结构模板说明.md`
+
 ### 存档
 
 - 世界数据保存在 `user://world/`（Windows 下为
@@ -56,6 +65,24 @@ $godot = "tools/godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_wi
 
 第二轮输出 `[M0验证] 重启一致性：PASS` 即验收通过。
 
+## M1 自动化验收
+
+```powershell
+$godot = "tools/godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64.exe"
+& $godot --headless --path . -- --verify-m1
+```
+
+输出 `[M1验证] ===== 结果：PASS =====` 即验收通过
+（5 群系实际地形、3 类结构、4 种矿物全部校验）。
+
+视觉巡游截图：
+
+```powershell
+& $godot --path . -- --autoshot-tour
+```
+
+截图保存在 `user://` 下（`screenshot_m1_*.png`）。
+
 ## 目录结构
 
 ```
@@ -63,10 +90,12 @@ project.godot
 scenes/        # main / player
 scripts/
   world/       # 地形生成、世界装配、存档、方块 ID
+               # biome_map（群系）/ structures（结构模板）
   player/      # 第一人称控制器
   ui/          # HUD
 resources/world/  # 生成器等资源
 assets/        # 美术素材（M0 暂无外部素材）
 tools/         # 本地 Godot（gitignored）
 addons/        # Voxel Tools 插件
+docs/          # 结构模板制作说明
 ```

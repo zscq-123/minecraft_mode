@@ -1,19 +1,21 @@
 extends Node3D
-## M0 世界管理器：负责装配体素引擎（生成器/网格/存档流）、
-## 出生点定位、自动/手动存档，以及 headless 自动化验收。
+## M1 世界管理器：装配体素引擎（生成器/网格/存档流）、出生点定位、
+## 自动/手动存档、昼夜天气接线，以及 M0/M1 自动化验收与截图辅助。
 
 const SAVE_DIR := "user://world"
 const SAVE_INTERVAL := 30.0
 const WORLD_SEED := 20260826
 const ATLAS_TILE_SIZE := 16
-const ATLAS_TILES_X := 4
-const ATLAS_TILES_Y := 1
+const ATLAS_TILES_X := 8
+const ATLAS_TILES_Y := 8
 
 @onready var terrain: VoxelTerrain = $VoxelTerrain
 @onready var player: CharacterBody3D = $Player
 @onready var hud: CanvasLayer = $HUD
+@onready var day_night: Node = $DayNight
 
 var _generator: VoxelGeneratorScript
+var _biome_map: BiomeMap
 var _auto_save_timer := 0.0
 
 
@@ -22,10 +24,17 @@ func _ready() -> void:
 	_setup_terrain()
 	_spawn_player()
 
-	if OS.get_cmdline_user_args().has("--verify-m0"):
+	var args := OS.get_cmdline_user_args()
+	if args.has("--verify-m0"):
 		_run_m0_verify()
-	elif OS.get_cmdline_user_args().has("--autoshot"):
+	elif args.has("--verify-m0-restart"):
+		_run_m0_verify_restart()
+	elif args.has("--verify-m1"):
+		_run_m1_verify()
+	elif args.has("--autoshot"):
 		_run_autoshot()
+	elif args.has("--autoshot-tour"):
+		_run_autoshot_tour()
 
 
 func _process(delta: float) -> void:
@@ -41,8 +50,10 @@ func _notification(what: int) -> void:
 
 
 func _setup_terrain() -> void:
-	# 1) 生成器：资源文件里已挂 terrain_generator.gd 并配置种子
+	# 1) 生成器：生物群系图 + 种子
 	_generator = load("res://resources/world/terrain_generator.tres") as VoxelGeneratorScript
+	_biome_map = BiomeMap.new(WORLD_SEED)
+	_generator.biome_map = _biome_map
 	terrain.generator = _generator
 
 	# 2) 存档流：user://world（增量 region 文件）
@@ -73,76 +84,116 @@ func _make_blocky_library() -> VoxelBlockyLibrary:
 	material.vertex_color_use_as_albedo = true
 
 	var library := VoxelBlockyLibrary.new()
-	# 0 空气
-	library.add_model(VoxelBlockyModelEmpty.new())
+	library.add_model(VoxelBlockyModelEmpty.new())  # 0 空气
 
-	# 1 草方块：顶=草顶，底=泥土，侧=草侧
-	var grass := VoxelBlockyModelCube.new()
-	grass.atlas_size_in_tiles = Vector2i(ATLAS_TILES_X, ATLAS_TILES_Y)
-	grass.set_tile(VoxelBlockyModel.SIDE_POSITIVE_Y, Vector2i(1, 0))
-	grass.set_tile(VoxelBlockyModel.SIDE_NEGATIVE_Y, Vector2i(2, 0))
-	grass.set_tile(VoxelBlockyModel.SIDE_POSITIVE_X, Vector2i(0, 0))
-	grass.set_tile(VoxelBlockyModel.SIDE_NEGATIVE_X, Vector2i(0, 0))
-	grass.set_tile(VoxelBlockyModel.SIDE_POSITIVE_Z, Vector2i(0, 0))
-	grass.set_tile(VoxelBlockyModel.SIDE_NEGATIVE_Z, Vector2i(0, 0))
-	library.add_model(grass)
-
-	# 2 泥土
-	var dirt := VoxelBlockyModelCube.new()
-	dirt.atlas_size_in_tiles = Vector2i(ATLAS_TILES_X, ATLAS_TILES_Y)
-	for side in [
-		VoxelBlockyModel.SIDE_POSITIVE_Y, VoxelBlockyModel.SIDE_NEGATIVE_Y,
-		VoxelBlockyModel.SIDE_POSITIVE_X, VoxelBlockyModel.SIDE_NEGATIVE_X,
-		VoxelBlockyModel.SIDE_POSITIVE_Z, VoxelBlockyModel.SIDE_NEGATIVE_Z,
-	]:
-		dirt.set_tile(side, Vector2i(2, 0))
-	library.add_model(dirt)
-
-	# 3 石头
-	var stone := VoxelBlockyModelCube.new()
-	stone.atlas_size_in_tiles = Vector2i(ATLAS_TILES_X, ATLAS_TILES_Y)
-	for side in [
-		VoxelBlockyModel.SIDE_POSITIVE_Y, VoxelBlockyModel.SIDE_NEGATIVE_Y,
-		VoxelBlockyModel.SIDE_POSITIVE_X, VoxelBlockyModel.SIDE_NEGATIVE_X,
-		VoxelBlockyModel.SIDE_POSITIVE_Z, VoxelBlockyModel.SIDE_NEGATIVE_Z,
-	]:
-		stone.set_tile(side, Vector2i(3, 0))
-	library.add_model(stone)
+	for block_id in BlockIds.BLOCK_NAMES:
+		if block_id == BlockIds.AIR:
+			continue
+		var d: Dictionary = BlockData.DATA[block_id]
+		var cube := VoxelBlockyModelCube.new()
+		cube.atlas_size_in_tiles = Vector2i(ATLAS_TILES_X, ATLAS_TILES_Y)
+		cube.set_tile(VoxelBlockyModel.SIDE_POSITIVE_Y, d["top"])
+		cube.set_tile(VoxelBlockyModel.SIDE_NEGATIVE_Y, d["bottom"])
+		cube.set_tile(VoxelBlockyModel.SIDE_POSITIVE_X, d["side"])
+		cube.set_tile(VoxelBlockyModel.SIDE_NEGATIVE_X, d["side"])
+		cube.set_tile(VoxelBlockyModel.SIDE_POSITIVE_Z, d["side"])
+		cube.set_tile(VoxelBlockyModel.SIDE_NEGATIVE_Z, d["side"])
+		library.add_model(cube)
 
 	library.bake()
 	terrain.material_override = material
 	return library
 
 
-## 运行时生成 64x16 占位贴图集（4 个 16x16 瓦片：草侧/草顶/泥土/石头）。
+## 运行时生成 128x128 占位贴图集（8x8 瓦片，16px/片）。
 func _make_texture_atlas() -> ImageTexture:
 	var atlas_w := ATLAS_TILE_SIZE * ATLAS_TILES_X
 	var atlas_h := ATLAS_TILE_SIZE * ATLAS_TILES_Y
 	var img := Image.create(atlas_w, atlas_h, false, Image.FORMAT_RGBA8)
 
-	_paint_tile(img, 0, 0, Color8(110, 158, 74), 0.14, Color8(90, 128, 58))
-	_paint_tile(img, 1, 0, Color8(92, 151, 51), 0.18, Color8(120, 178, 70))
-	_paint_tile(img, 2, 0, Color8(138, 90, 43), 0.16, Color8(112, 72, 34))
-	_paint_tile(img, 3, 0, Color8(140, 140, 140), 0.12, Color8(110, 110, 110))
+	# (tx, ty, 基色, 色差, 暗色, 图案, 点缀色/位置)
+	var tiles := [
+		[0, 0, Color8(110, 158, 74), 0.14, Color8(90, 128, 58), "speckle", Color8(150, 190, 90)],
+		[1, 0, Color8(92, 151, 51), 0.18, Color8(120, 178, 70), "speckle", Color8(140, 200, 90)],
+		[2, 0, Color8(138, 90, 43), 0.16, Color8(112, 72, 34), "speckle", Color.BLACK],
+		[3, 0, Color8(140, 140, 140), 0.12, Color8(110, 110, 110), "speckle", Color.BLACK],
+		[4, 0, Color8(235, 240, 248), 0.06, Color8(200, 210, 225), "speckle", Color.BLACK],
+		[5, 0, Color8(228, 200, 140), 0.10, Color8(200, 170, 110), "speckle", Color.BLACK],
+		[6, 0, Color8(214, 186, 128), 0.10, Color8(178, 150, 96), "lines_h", Color.BLACK],
+		[7, 0, Color8(84, 76, 96), 0.12, Color8(64, 58, 76), "speckle", Color.BLACK],
+		[0, 1, Color8(122, 88, 50), 0.12, Color8(92, 64, 36), "stripes_v", Color8(150, 112, 66)],
+		[1, 1, Color8(150, 112, 66), 0.10, Color8(120, 88, 52), "rings", Color8(104, 76, 44)],
+		[2, 1, Color8(66, 128, 56), 0.20, Color8(46, 96, 40), "checker", Color.BLACK],
+		[3, 1, Color8(120, 70, 140), 0.15, Color8(88, 48, 108), "speckle", Color8(190, 130, 220)],
+		[4, 1, Color8(126, 126, 126), 0.12, Color8(100, 100, 100), "cobble", Color.BLACK],
+		[5, 1, Color8(184, 148, 96), 0.10, Color8(150, 118, 72), "lines_h", Color8(120, 94, 58)],
+		[6, 1, Color8(128, 132, 142), 0.08, Color8(104, 108, 118), "rune", Color8(90, 200, 210)],
+		[7, 1, Color8(138, 138, 140), 0.10, Color8(108, 108, 112), "ore", Color8(160, 200, 220)],
+		[0, 2, Color8(138, 138, 140), 0.10, Color8(108, 108, 112), "ore", Color8(230, 110, 90)],
+		[1, 2, Color8(138, 138, 140), 0.10, Color8(108, 108, 112), "ore", Color8(90, 220, 230)],
+		[2, 2, Color8(84, 76, 96), 0.10, Color8(64, 58, 76), "ore", Color8(150, 80, 220)],
+	]
+	for t in tiles:
+		_paint_tile(img, t)
 
 	return ImageTexture.create_from_image(img)
 
 
-func _paint_tile(img: Image, tile_x: int, tile_y: int, base: Color, variance: float, dark: Color) -> void:
-	var ox := tile_x * ATLAS_TILE_SIZE
-	var oy := tile_y * ATLAS_TILE_SIZE
+func _paint_tile(img: Image, t: Array) -> void:
+	var tx: int = t[0]
+	var ty: int = t[1]
+	var base: Color = t[2]
+	var variance: float = t[3]
+	var dark: Color = t[4]
+	var pattern: String = t[5]
+	var accent: Color = t[6]
+	var ox := tx * ATLAS_TILE_SIZE
+	var oy := ty * ATLAS_TILE_SIZE
+
 	for y in range(ATLAS_TILE_SIZE):
 		for x in range(ATLAS_TILE_SIZE):
 			var px := ox + x
 			var py := oy + y
-			var v := _hash01(px, py, tile_x * 7 + tile_y * 13)
+			var v := _hash01(px, py, tx * 7 + ty * 13)
 			var c := base
-			if v < 0.22:
-				c = dark
+
+			match pattern:
+				"stripes_v":
+					if x % 4 == 3:
+						c = dark
+				"lines_h":
+					if y % 4 == 3:
+						c = dark
+				"checker":
+					if (x / 4 + y / 4) % 2 == 0:
+						c = dark
+				"rings":
+					var dist := maxi(absi(x - 8), absi(y - 8))
+					if dist % 3 == 0:
+						c = dark
+				"cobble":
+					var cx2 := (x / 4 + y / 4) % 2
+					if x % 4 == 0 or y % 4 == 0:
+						c = dark
+					elif cx2 == 0:
+						c = base.lightened(0.06)
+				"rune":
+					if (x == 7 or x == 8) and y >= 4 and y <= 11:
+						c = accent
+					elif (y == 7 or y == 8) and x >= 4 and x <= 11:
+						c = accent
+				"ore":
+					if (x == 4 and y == 4) or (x == 11 and y == 6) or (x == 6 and y == 11) or (x == 12 and y == 12):
+						c = accent
+				_:
+					if v < 0.22:
+						c = dark
+
+			var bright := 0.85 + v * 0.3
 			c = Color8(
-				int(clamp(c.r8 * (0.85 + v * 0.3), 0, 255)),
-				int(clamp(c.g8 * (0.85 + v * 0.3), 0, 255)),
-				int(clamp(c.b8 * (0.85 + v * 0.3), 0, 255)),
+				int(clampf(c.r8 * bright, 0, 255)),
+				int(clampf(c.g8 * bright, 0, 255)),
+				int(clampf(c.b8 * bright, 0, 255)),
 				255
 			)
 			img.set_pixel(px, py, c)
@@ -177,36 +228,30 @@ func _quit_after_save() -> void:
 	get_tree().quit()
 
 
-## 开发辅助：运行后等待世界加载，截图存档并退出（用于 M0 视觉验收）。
-func _run_autoshot() -> void:
-	print("[AUTOSHOT] 等待世界加载（10 秒）…")
-	await get_tree().create_timer(10.0).timeout
-	var img := get_viewport().get_texture().get_image()
-	var path := "user://screenshot_m0.png"
-	img.save_png(path)
-	print("[AUTOSHOT] 截图已保存：%s" % ProjectSettings.globalize_path(path))
-	get_tree().quit(0)
+## HUD 轮询信息：时间/天气/群系。
+func get_hud_info() -> Dictionary:
+	if player == null or _generator == null:
+		return {}
+	var pos := player.global_position
+	var biome: int = _generator.get_biome_at(floori(pos.x), floori(pos.z))
+	var info: Dictionary = day_night.get_info() if day_night != null else {}
+	return {
+		"biome": BiomeMap.BIOME_NAMES.get(biome, "未知"),
+		"day": info.get("day", 1),
+		"hour": info.get("hour", 8),
+		"minute": info.get("minute", 0),
+		"weather": info.get("weather_text", "晴"),
+	}
 
 
 # ---------------------------------------------------------------------------
-# M0 自动化验收（--verify-m0）：
-#   第一次运行：记录出生点附近一个地面方块 → 挖掉再放回泥土 → 存档退出。
-#   第二次运行：校验该位置仍是泥土，且相邻位置与程序化生成一致 → 输出 PASS/FAIL。
+# M0 自动化验收（--verify-m0 / --verify-m0-restart）
 # ---------------------------------------------------------------------------
 
 const VERIFY_MARKER := "user://m0_verify_marker.json"
 const NOT_FOUND_VOXEL := Vector3i(0, -1000000, 0)
 
 func _run_m0_verify() -> void:
-	var args := OS.get_cmdline_user_args()
-	var is_second_run := args.has("--verify-m0-restart")
-	if is_second_run:
-		_verify_restart()
-	else:
-		_verify_first_run()
-
-
-func _verify_first_run() -> void:
 	print("[M0验证] 第一轮：等待地形加载…")
 	var target := await _find_surface_voxel(Vector3(0.5, 0.5, 0.5))
 	if target == NOT_FOUND_VOXEL:
@@ -221,7 +266,6 @@ func _verify_first_run() -> void:
 	var original: int = tool.get_voxel(target)
 	var control_before: int = tool.get_voxel(control)
 
-	# 挖掉 → 放回泥土（模拟挖掘+放置闭环）
 	tool.mode = VoxelTool.MODE_SET
 	tool.value = BlockIds.AIR
 	tool.do_point(target)
@@ -243,11 +287,11 @@ func _verify_first_run() -> void:
 	var f := FileAccess.open(VERIFY_MARKER, FileAccess.WRITE)
 	f.store_string(JSON.stringify(marker))
 	f.close()
-	print("[M0验证] 第一轮完成：挖=%d → 放=%d，已存档。重启后请加 --verify-m0 --verify-m0-restart 复核" % [dug, placed])
+	print("[M0验证] 第一轮完成：挖=%d → 放=%d，已存档" % [dug, placed])
 	get_tree().quit(0)
 
 
-func _verify_restart() -> void:
+func _run_m0_verify_restart() -> void:
 	print("[M0验证] 第二轮：等待地形加载…")
 	var marker := {}
 	if FileAccess.file_exists(VERIFY_MARKER):
@@ -280,12 +324,10 @@ func _verify_restart() -> void:
 	get_tree().quit(0 if ok else 1)
 
 
-## 从起点往下找到第一个实体方块。
 func _find_surface_voxel(from: Vector3) -> Vector3i:
 	var tool := terrain.get_voxel_tool()
-	# 从足够高的位置向下扫描，覆盖噪声地形的最高可能值
-	var start := Vector3i(floori(from.x), 64, floori(from.z))
-	for dy in range(70):
+	var start := Vector3i(floori(from.x), 100, floori(from.z))
+	for dy in range(120):
 		var pos := start + Vector3i(0, -dy, 0)
 		await _wait_for_block(pos)
 		if tool.get_voxel(pos) != BlockIds.AIR:
@@ -295,9 +337,289 @@ func _find_surface_voxel(from: Vector3) -> Vector3i:
 
 func _wait_for_block(pos: Vector3i) -> void:
 	var block_pos := terrain.voxel_to_data_block(Vector3(pos))
-	var deadline := Time.get_ticks_msec() + 20000
+	var deadline := Time.get_ticks_msec() + 30000
 	while not terrain.has_data_block(block_pos):
 		await get_tree().process_frame
 		if Time.get_ticks_msec() > deadline:
-			print("[M0验证] 等待数据块超时：%s" % pos)
+			print("[验证] 等待数据块超时：%s" % pos)
 			break
+
+
+# ---------------------------------------------------------------------------
+# M1 自动化验收（--verify-m1）：
+# 1) 五大群系都存在且实际地形次表层正确
+# 2) 三类结构都能找到且实际方块与模板一致
+# 3) 四种矿物都能在生成逻辑中产出
+# ---------------------------------------------------------------------------
+
+func _run_m1_verify() -> void:
+	print("[M1验证] ===== 开始 =====")
+	var failures: Array = []
+
+	# 1) 生物群系分布 + 每个群系取一个样本点
+	var found_biomes := {}
+	var biome_samples := {}
+	for gx in range(-1600, 1601, 64):
+		for gz in range(-1600, 1601, 64):
+			var b: int = _generator.get_biome_at(gx, gz)
+			found_biomes[b] = true
+			if not biome_samples.has(b):
+				biome_samples[b] = Vector2i(gx, gz)
+	var missing := []
+	for b in [
+		BiomeMap.Biome.PLAINS, BiomeMap.Biome.FOREST, BiomeMap.Biome.MOUNTAINS,
+		BiomeMap.Biome.DESERT, BiomeMap.Biome.DARK_CAVERNS,
+	]:
+		if not found_biomes.has(b):
+			missing.append(BiomeMap.BIOME_NAMES[b])
+	if missing.is_empty():
+		print("[M1验证] 群系分布：全部 5 个群系存在 ✓")
+	else:
+		failures.append("缺少群系: %s" % ", ".join(missing))
+		print("[M1验证] 群系分布：FAIL（缺少 %s）" % ", ".join(missing))
+
+	# 2) 实际地形抽查（每个群系传送到样本点，核对次表层方块）
+	for b in biome_samples:
+		var p: Vector2i = biome_samples[b]
+		var h: float = _generator.get_height_at(p.x, p.y)
+		var sub_y := int(floor(h)) - 1
+		var expected := BiomeMap.get_subsoil_block(b)
+		await _teleport_to(p.x, p.y, h)
+		await _wait_for_block(Vector3i(p.x, sub_y, p.y))
+		var actual := terrain.get_voxel_tool().get_voxel(Vector3i(p.x, sub_y, p.y))
+		var biome_ok := actual == expected
+		print("[M1验证] 群系 %s @(%d,%d) 次表层 %s（期望 %s）→ %s" % [
+			BiomeMap.BIOME_NAMES[b], p.x, p.y,
+			BlockIds.BLOCK_NAMES.get(actual, "?"), BlockIds.BLOCK_NAMES.get(expected, "?"),
+			"OK" if biome_ok else "FAIL",
+		])
+		if not biome_ok:
+			failures.append("群系 %s 实际地形不符" % BiomeMap.BIOME_NAMES[b])
+
+	# 3) 结构：锚点 + 实际方块比对
+	for type in [Structures.Type.VILLAGE, Structures.Type.RUINS, Structures.Type.ALTAR]:
+		var entry := await _find_structure(type)
+		var name: String = Structures.TYPE_INFO[type]["name"]
+		if entry.is_empty():
+			failures.append("找不到结构 %s" % name)
+			print("[M1验证] 结构 %s：找不到锚点 → FAIL" % name)
+			continue
+		var anchor: Vector2i = entry["anchor"]
+		var floor_y: int = entry["floor_y"]
+		var variant: int = entry["variant"]
+		var h2: float = _generator.get_height_at(anchor.x, anchor.y)
+		await _teleport_to(anchor.x, anchor.y, h2)
+		await _wait_for_block(Vector3i(anchor.x, floor_y, anchor.y))
+		await _wait_for_block(Vector3i(anchor.x + 4, floor_y + 1, anchor.y + 4))
+		var ok := await _check_structure_voxels(type, anchor, floor_y, variant)
+		print("[M1验证] 结构 %s @(%d,%d) → %s" % [name, anchor.x, anchor.y, "OK" if ok else "FAIL"])
+		if not ok:
+			failures.append("结构 %s 方块不一致" % name)
+
+	# 4) 矿物：生成逻辑 + 实际方块
+	var ore_list := [
+		BlockIds.ORE_MYTHRIL, BlockIds.ORE_ADAMANT,
+		BlockIds.ORE_DRAGON_CRYSTAL, BlockIds.ORE_SHADOW_CRYSTAL,
+	]
+	for ore in ore_list:
+		var sample := await _find_ore_in_terrain(ore)
+		var ore_name: String = BlockIds.BLOCK_NAMES.get(ore, "?")
+		if sample == NOT_FOUND_VOXEL:
+			failures.append("找不到矿物 %s" % ore_name)
+			print("[M1验证] 矿物 %s：未找到 → FAIL" % ore_name)
+			continue
+		await _teleport_to(sample.x, sample.z, _generator.get_height_at(sample.x, sample.z))
+		await _wait_for_block(sample)
+		var actual_ore := terrain.get_voxel_tool().get_voxel(sample)
+		var ore_ok: bool = actual_ore == ore
+		print("[M1验证] 矿物 %s @%s 实际 %s → %s" % [
+			ore_name, sample, BlockIds.BLOCK_NAMES.get(actual_ore, "?"), "OK" if ore_ok else "FAIL",
+		])
+		if not ore_ok:
+			failures.append("矿物 %s 实际方块不符" % ore_name)
+
+	print("[M1验证] ===== 结果：%s =====" % ("PASS" if failures.is_empty() else "FAIL（%d 项）" % failures.size()))
+	for f in failures:
+		print("  - " + f)
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _teleport_to(x: int, z: int, height: float) -> void:
+	player.global_position = Vector3(float(x) + 0.5, height + 5.0, float(z) + 0.5)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+## 找第一个条件成立的结构锚点（网格扫描）。
+func _find_structure(type: int) -> Dictionary:
+	var info: Dictionary = Structures.TYPE_INFO[type]
+	for cz in range(-6, 7):
+		for cx in range(-6, 7):
+			var anchor := Structures.get_anchor_for(type, cx, cz)
+			var biome: int = _generator.get_biome_at(anchor.x, anchor.y)
+			if not (info["biomes"] as Array).has(biome):
+				continue
+			var h: float = _generator.get_height_at(anchor.x, anchor.y)
+			if h < float(info["min_height"]) or h > float(info["max_height"]):
+				continue
+			# 用生成器同款入口取回 floor_y / variant，保证一致
+			var entries := Structures.get_anchors_near(
+				type, Vector3i(anchor.x - 8, 0, anchor.y - 8), Vector3i(16, 16, 16),
+				_biome_map, Callable(_generator, "get_height_at"))
+			for e in entries:
+				if (e["anchor"] as Vector2i) == anchor:
+					return e
+	return {}
+
+
+## 结构关键方块与模板逐点核对（取模板中非空气的采样点）。
+func _check_structure_voxels(type: int, anchor: Vector2i, floor_y: int, variant: int) -> bool:
+	var tool := terrain.get_voxel_tool()
+	var checked := 0
+	var matched := 0
+	var extent := mini(Structures.TYPE_INFO[type]["extent"], 8)
+	for dy in range(Structures.TYPE_INFO[type]["height"]):
+		for dz in range(-extent, extent + 1):
+			for dx in range(-extent, extent + 1):
+				var expected := Structures.get_voxel_at(type, anchor, floor_y, variant,
+					anchor.x + dx, floor_y + dy, anchor.y + dz)
+				if expected == BlockIds.AIR:
+					continue
+				checked += 1
+				var pos := Vector3i(anchor.x + dx, floor_y + dy, anchor.y + dz)
+				await _wait_for_block(pos)
+				var actual := tool.get_voxel(pos)
+				if actual == expected:
+					matched += 1
+				if checked >= 24:
+					break
+			if checked >= 24:
+				break
+		if checked >= 24:
+			break
+	if checked == 0:
+		return false
+	return matched == checked
+
+
+## 找一块实际生成（含洞穴/结构覆盖）为指定矿物的方块。
+func _find_ore_in_terrain(ore: int) -> Vector3i:
+	var targets: Array = _ORE_BIOMES[ore]
+	# 先粗扫定位目标群系区域
+	var center := Vector2i(0, 0)
+	var found_biome := false
+	for gx in range(-1200, 1201, 128):
+		for gz in range(-1200, 1201, 128):
+			if targets.has(_generator.get_biome_at(gx, gz)):
+				center = Vector2i(gx, gz)
+				found_biome = true
+				break
+		if found_biome:
+			break
+	if not found_biome:
+		return NOT_FOUND_VOXEL
+	# 在目标群系区域附近密扫
+	for gx in range(center.x - 256, center.x + 257, 8):
+		for gz in range(center.y - 256, center.y + 257, 8):
+			if not targets.has(_generator.get_biome_at(gx, gz)):
+				continue
+			var h: float = _generator.get_height_at(gx, gz)
+			var surface_y := int(floor(h))
+			for wy in range(2, mini(surface_y, 40) + 1, 2):
+				var v: int = _generator.get_terrain_block_at(gx, wy, gz)
+				if v == ore:
+					return Vector3i(gx, wy, gz)
+	return NOT_FOUND_VOXEL
+
+
+const _ORE_BIOMES := {
+	BlockIds.ORE_MYTHRIL: [BiomeMap.Biome.PLAINS, BiomeMap.Biome.MOUNTAINS],
+	BlockIds.ORE_ADAMANT: [BiomeMap.Biome.MOUNTAINS],
+	BlockIds.ORE_DRAGON_CRYSTAL: [BiomeMap.Biome.MOUNTAINS],
+	BlockIds.ORE_SHADOW_CRYSTAL: [BiomeMap.Biome.DARK_CAVERNS],
+}
+
+
+# ---------------------------------------------------------------------------
+# 截图辅助（--autoshot / --autoshot-tour）
+# ---------------------------------------------------------------------------
+
+func _run_autoshot() -> void:
+	print("[AUTOSHOT] 等待世界加载（10 秒）…")
+	await get_tree().create_timer(10.0).timeout
+	_save_screenshot("screenshot_m1_spawn.png")
+	get_tree().quit(0)
+
+
+## 巡游截图：五个群系 + 三类结构各一张。
+func _run_autoshot_tour() -> void:
+	# 巡游期间禁用玩家物理：避免低帧率下重力把观察者拖入虚空
+	player.velocity = Vector3.ZERO
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	var biome_samples := {}
+	for gx in range(-1600, 1601, 64):
+		for gz in range(-1600, 1601, 64):
+			var b: int = _generator.get_biome_at(gx, gz)
+			if not biome_samples.has(b):
+				biome_samples[b] = Vector2i(gx, gz)
+	# 山脉挑一个雪线以上（更高）的点，取景更典型
+	if biome_samples.has(BiomeMap.Biome.MOUNTAINS):
+		var best := biome_samples[BiomeMap.Biome.MOUNTAINS] as Vector2i
+		for gx in range(-1600, 1601, 32):
+			for gz in range(-1600, 1601, 32):
+				if _generator.get_biome_at(gx, gz) != BiomeMap.Biome.MOUNTAINS:
+					continue
+				if _generator.get_height_at(gx, gz) > 50.0:
+					best = Vector2i(gx, gz)
+		biome_samples[BiomeMap.Biome.MOUNTAINS] = best
+
+	for b in biome_samples:
+		var p: Vector2i = biome_samples[b]
+		var h: float = _generator.get_height_at(p.x, p.y)
+		await _tour_teleport(p.x, p.y, h)
+		await _tour_wait_for_view()
+		_save_screenshot("screenshot_m1_biome_%s.png" % BiomeMap.BIOME_NAMES[b])
+
+	for type in [Structures.Type.VILLAGE, Structures.Type.RUINS, Structures.Type.ALTAR]:
+		var entry := await _find_structure(type)
+		if entry.is_empty():
+			continue
+		var anchor: Vector2i = entry["anchor"]
+		var h: float = _generator.get_height_at(anchor.x, anchor.y)
+		await _tour_teleport(anchor.x, anchor.y, h)
+		await _tour_wait_for_view()
+		_save_screenshot("screenshot_m1_struct_%s.png" % str(type))
+
+	get_tree().quit(0)
+
+
+## 巡游专用传送：站高一点并俯视，取景更开阔。
+func _tour_teleport(x: int, z: int, height: float) -> void:
+	player.global_position = Vector3(float(x) + 0.5, height + 10.0, float(z) + 0.5)
+	player.rotation = Vector3.ZERO
+	var cam: Camera3D = player.get_node("Camera3D")
+	cam.rotation = Vector3(-0.35, 0.0, 0.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+## 等待相机前方可见区域网格生成完毕（最多 15 秒）。
+func _tour_wait_for_view() -> void:
+	await get_tree().create_timer(0.5).timeout
+	var cam: Camera3D = player.get_node("Camera3D")
+	var forward := -cam.global_transform.basis.z
+	var center := cam.global_position + forward * 24.0
+	var area := AABB(center - Vector3(24, 16, 24), Vector3(48, 32, 48))
+	var deadline := Time.get_ticks_msec() + 15000
+	while not terrain.is_area_meshed(area):
+		await get_tree().process_frame
+		if Time.get_ticks_msec() > deadline:
+			print("[AUTOSHOT] 等待网格超时，直接截图")
+			break
+
+
+func _save_screenshot(file_name: String) -> void:
+	var img := get_viewport().get_texture().get_image()
+	var path := "user://" + file_name
+	img.save_png(path)
+	print("[AUTOSHOT] %s → %s" % [file_name, ProjectSettings.globalize_path(path)])

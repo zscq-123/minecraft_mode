@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/world/voxel_terrain_custom.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/world/day_night_cycle.gd" id="5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.25, 0.5, 0.9, 1)
@@ -34,6 +35,11 @@ shadow_enabled = true
 
 [node name="VoxelTerrain" type="VoxelTerrain" parent="."]
 script = ExtResource("3")
+
+[node name="DayNight" type="Node" parent="."]
+script = ExtResource("5")
+sun_path = NodePath("../Sun")
+environment_path = NodePath("../WorldEnvironment")
 
 [node name="Player" parent="." instance=ExtResource("2")]
 

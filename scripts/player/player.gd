@@ -1,6 +1,6 @@
 extends CharacterBody3D
-## M0 第一人称控制器：WASD 移动、空格跳跃、Shift 疾跑、鼠标视角、
-## 左键挖掘、右键放置（1/2/3 选草/土/石）、F5 手动存档、Esc 释放鼠标。
+## 第一人称控制器：WASD 移动、空格跳跃、Shift 疾跑、鼠标视角、
+## 左键挖掘、右键放置（1-8 选快捷栏方块）、F5 手动存档、Esc 释放鼠标。
 
 @export var move_speed := 5.0
 @export var sprint_multiplier := 1.8
@@ -36,14 +36,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_1:
-				selected_block = BlockIds.GRASS
-				_update_hud_selection()
+				_set_hotbar_block(0)
 			KEY_2:
-				selected_block = BlockIds.DIRT
-				_update_hud_selection()
+				_set_hotbar_block(1)
 			KEY_3:
-				selected_block = BlockIds.STONE
-				_update_hud_selection()
+				_set_hotbar_block(2)
+			KEY_4:
+				_set_hotbar_block(3)
+			KEY_5:
+				_set_hotbar_block(4)
+			KEY_6:
+				_set_hotbar_block(5)
+			KEY_7:
+				_set_hotbar_block(6)
+			KEY_8:
+				_set_hotbar_block(7)
 			KEY_ESCAPE:
 				if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 					Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -112,3 +119,10 @@ func _update_hud_selection() -> void:
 	var hud := get_tree().root.find_child("HUD", true, false)
 	if hud != null and hud.has_method("set_selected_block"):
 		hud.set_selected_block(selected_block)
+
+
+func _set_hotbar_block(index: int) -> void:
+	if index < 0 or index >= BlockIds.HOTBAR.size():
+		return
+	selected_block = BlockIds.HOTBAR[index]
+	_update_hud_selection()
